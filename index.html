@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mom’s Happy Birds 3.3</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mom’s Happy Birds 3.3.1</title>
 <style>
 *{box-sizing:border-box;user-select:none}body{margin:0;background:#102f2a;height:100dvh;display:grid;place-items:center;color:#fff6ce;font:700 2cqw 'Trebuchet MS',Arial,sans-serif}
 main{position:relative;width:min(100vw,177.7778dvh);aspect-ratio:16/9;container-type:inline-size;overflow:hidden}
@@ -6,6 +6,11 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 button{font:inherit;font-size:1.55cqw;color:inherit;background:#133f37;border:.16cqw solid #eacc86;border-radius:2cqw;padding:.6cqw 1.25cqw;box-shadow:0 .25cqw #092d25;cursor:pointer;white-space:nowrap}
 button:hover,button:focus-visible{filter:brightness(1.23);outline:.2cqw solid white}button:active{transform:translateY(.2cqw)}
 nav,footer{position:absolute;right:1.5%;top:2.6%;display:flex;gap:.65cqw}
+nav{gap:.38cqw}
+nav button{font-size:1.43cqw;padding:.65cqw .25cqw;width:8.3cqw}
+nav #screenBtn{width:9.1cqw}
+nav #pause{width:6.9cqw}
+nav button[aria-pressed="false"]{background:#632f2a;color:#fff1d1;border-color:#ffbc9c}
 footer{top:auto;bottom:3%}
 section{position:absolute;top:49%;left:29%;width:40%;transform:translate(-50%,-50%);text-align:center;padding:2cqw 2.2cqw 2.3cqw;background:repeating-linear-gradient(178deg,#fff1 0,transparent 1px,transparent 19px),linear-gradient(140deg,#215747,#0c352e);border:.34cqw solid #f6d693;box-shadow:0 0 0 .45cqw #482c19,0 1cqw 2cqw #10251d77,inset 0 0 0 .32cqw #154336,inset 0 0 0 .39cqw #e4bf7666;border-radius:3cqw 1.5cqw}
 h1{font:900 4.55cqw/.99 Georgia,serif;letter-spacing:-.19cqw;text-shadow:0 .32cqw #082923;margin:.7cqw 0 1cqw}
@@ -31,7 +36,7 @@ dialog{width:47cqw;text-align:center;background:#103d36;color:#fffae1;padding:2c
 <main><canvas width="1600" height="900"></canvas>
 <button id="gauge" title="Woodstock weather and three-day forecast" aria-label="Woodstock weather and three-day forecast"><i></i><strong id="degrees">—</strong><span id="skyName">Checking…</span></button>
 <dialog id="forecast"><small>Woodstock · New Brunswick</small><h2 id="outlook"></h2><b>Three days · High / Low °C</b><div id="days"></div><aside>Weather by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a> · Model estimates</aside><button class="gold" id="closeWX">Back to the yard</button></dialog>
-<nav><button id="install">↓ Install</button><button id="sound">Sound on</button><button id="screenBtn">Full screen</button><button hidden id="pause">Ⅱ Pause</button></nav>
+<nav><button id="install">↓ Install</button><button id="sound" title="All sound, including voices and music">Sound on</button><button id="music" title="Piano and musical notes only">Music on</button><button id="screenBtn">Full screen</button><button hidden id="pause">Ⅱ Pause</button></nav>
 <button hidden id="returnHome" class="gold" title="End this round and return to the main menu"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M26 10a11.5 11.5 0 1 0 1.4 10M26 3v8h-8"/></svg>Main menu</button>
 <footer><button hidden id="night">Night vision</button><button disabled hidden id="upgrade" style="pointer-events:none">Crossbow</button></footer>
 <section hidden><small></small><h1></h1><p></p><button id="play" class="gold"></button><button hidden id="nightPlay">☾ Night patrol</button><div id="extra"></div></section>
@@ -490,23 +495,51 @@ const source='<!doctype html>'+document.documentElement.outerHTML;
 let timer, fed=-100;
 function notify(s){msg.textContent=s;msg.hidden=false;clearTimeout(timer);timer=setTimeout(()=>msg.hidden=true,7500)}
 install.onclick=async()=>{
- const file=new Blob([source],{type:'text/html'}),name='MomsHappyBirds33.html';
+ const file=new Blob([source],{type:'text/html'}),name='MomsHappyBirds331.html';
  if(window.showSaveFilePicker)try{
  let handle=await window.showSaveFilePicker({suggestedName:name,startIn:'desktop',types:[{description:'Happy Birds game',accept:{'text/html':['.html']}}]});
- let out=await handle.createWritable();await out.write(file);await out.close();notify('Saved! Double-click MomsHappyBirds33 in the folder you chose to play anytime.');return
+ let out=await handle.createWritable();await out.write(file);await out.close();notify('Saved! Double-click MomsHappyBirds331 in the folder you chose to play anytime.');return
  }catch(e){if(e.name==='AbortError')return}
- let a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();notify('Look for MomsHappyBirds33.html in Downloads. Move it to your desktop to keep it handy.')
+ let a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();notify('Look for MomsHappyBirds331.html in Downloads. Move it to your desktop to keep it handy.')
 };
 $('#screenBtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await $('main').requestFullscreen()}catch{notify('Press F11 for full screen.')}};
 document.onfullscreenchange=()=>$('#screenBtn').textContent=document.fullscreenElement?'Window':'Full screen';
-let ac,muted=false,master;
-function enable(){if(!window.AudioContext)return;if(!ac){ac=new AudioContext();master=ac.createGain();master.connect(ac.destination);ambience()}ac.resume();master.gain.value=muted?0:.68}
-$('#sound').onclick=e=>{muted=!muted;if(muted)quietFamily();enable();e.target.textContent=muted?'Sound off':'Sound on';chirp()};
-function tone(a,b,d,v=.1,delay=0,type='sine',wobble=0){
+let ac,muted=false,master,musicBus,musicMuted=false;
+const soundButton=$('#sound'),musicButton=$('#music');
+try{muted=localStorage.getItem('birdHaven.sound')==='off';musicMuted=localStorage.getItem('birdHaven.music')==='off'}catch{}
+function refreshAudio(){
+ for(const [button,name,off] of [[soundButton,'Sound',muted],[musicButton,'Music',musicMuted]]){
+  button.textContent=name+(off?' off':' on');
+  button.setAttribute('aria-pressed',String(!off))
+ }
+ if(ac){
+  master.gain.value=muted?0:.68;
+  musicBus.gain.setTargetAtTime(musicMuted?0:1,ac.currentTime,.012)
+ }
+}
+function enable(){
+ if(!window.AudioContext)return;
+ if(!ac){
+  ac=new AudioContext();master=ac.createGain();master.connect(ac.destination);
+  musicBus=ac.createGain();musicBus.gain.value=musicMuted?0:1;musicBus.connect(master);ambience()
+ }
+ ac.resume();master.gain.value=muted?0:.68
+}
+soundButton.onclick=()=>{
+ muted=!muted;if(muted)quietFamily();enable();refreshAudio();
+ try{localStorage.setItem('birdHaven.sound',muted?'off':'on')}catch{}
+ if(!muted)chirp()
+};
+musicButton.onclick=()=>{
+ musicMuted=!musicMuted;refreshAudio();
+ try{localStorage.setItem('birdHaven.music',musicMuted?'off':'on')}catch{}
+};
+refreshAudio();
+function tone(a,b,d,v=.1,delay=0,type='sine',wobble=0,output=master){
  if(!ac||muted)return;let s=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();o.type=type;
  for(let j=0;j<=32;j++)o.frequency.linearRampToValueAtTime(a+(b-a)*j/32+wobble*Math.sin(j*1.8),s+d*j/32);
  g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v,s+Math.min(.04,d*.3));g.gain.exponentialRampToValueAtTime(.0001,s+d);
- o.connect(g);g.connect(master);o.start(s);o.stop(s+d)
+ o.connect(g);g.connect(output);o.start(s);o.stop(s+d)
 }
 function chirp(){let f=1900+Math.random()*950;for(let i=0;i<3;i++){tone(f,f+960,.11,.038,i*.21);tone(f+960,f-300,.14,.029,i*.21+.075)}}
 function screech(){tone(1440,2310,.19,.12,0,'triangle');tone(2270,740,1.5,.15,.14,'triangle',105);tone(3180,1210,1.25,.035,.16,'sine',130)}
@@ -525,7 +558,7 @@ function menu(tag,title,body,label,action,others=[]){
  extra.hidden=!others.length;pause.hidden=upgrade.hidden=night.hidden=true;install.hidden=false;canvas.style.cursor='default';pressed=false;keys={}
 }
 function home(){if(tour)pace=1;tour=0;resetYard();score=hits=miss=elapsed=0;tipEnd=0;msg.hidden=true;scene='menu';day=.32;moon=vision=false;enemy=null;shot=null;floaters=[];dogAt=flight=-100;
- menu('✦ &nbsp; New Brunswick · 3.3 &nbsp; ✦','Mom’s<br>Happy Birds','Right-click or press Z for a closer look.<br>Click or press Space to pop soft clay.<br>↻ Main menu ends the current round.','▶  Level 1 · 42 BPM',()=>start(1),[['Choose level',levels],['♫ Songbook',songbook],['Tournament',()=>seriesPicker(100)],['♥ Family visits',visitMenu],['Seasons',seasonMenu],['Help',help]]);nightPlay.hidden=false}
+ menu('✦ &nbsp; New Brunswick · 3.3.1 &nbsp; ✦','Mom’s<br>Happy Birds','Right-click or press Z for a closer look.<br>Click or press Space to pop soft clay.<br>↻ Main menu ends the current round.','▶  Level 1 · 42 BPM',()=>start(1),[['Choose level',levels],['♫ Songbook',songbook],['Tournament',()=>seriesPicker(100)],['♥ Family visits',visitMenu],['Seasons',seasonMenu],['Help',help]]);nightPlay.hidden=false}
 function help(){menu('Field guide','How to play','Right-click or press Z to zoom. Left-click or press Space to fire.<br><br><b>Two ways back</b><br>Click ↻ Main menu at bottom left, or click ↻ Reload beside the browser address bar.<br><br>Both end this round. Completed levels and stars stay saved. Choose Night patrol for the night game.','Got it',home,[['Scoring',scoreGuide]])}
 function scoreGuide(){menu('Field guide','Scoring','Clay pellets first. Earn the crossbow at 30,000 points in level 4 or later. Right-click or press Z for the scope. When the ring turns green, click or press Space. Clear a visitor for 10,000 points. A loss costs 5,000.<br><br>Wire birds are free practice. Misses cost no points or visitor shots. Empty a feeder for 3,000. A visitor getting through refills the seed and costs another 1,000.','Back',help,[['Hawk race',hawkGuide]])}
 function hawkGuide(){menu('Daytime levels 1–9','Beat the hawk','Stars show your progress to the bell. Each feather means the hawk took a bird.<br><br>After three catches, keep your score above zero. If he takes all four, he wins regardless of points.','Back',scoreGuide)}
@@ -1344,7 +1377,7 @@ function ambience(){
  windGain=noise(390,'lowpass');rainGain=noise(2800,'bandpass');
  let filter=ac.createBiquadFilter(),pan=ac.createStereoPanner(),g=ac.createGain();
  filter.frequency.value=1550;pan.pan.value=-.61;g.gain.value=.135;pianoGain=g.gain;
- filter.connect(pan).connect(g).connect(master);
+ filter.connect(pan).connect(g).connect(musicBus);
  let ir=ac.createBuffer(2,Math.floor(sr*1.85),sr),hall=ac.createConvolver(),mix=ac.createGain();
  for(let j=0;j<2;j++){let d=ir.getChannelData(j);for(let i=sr*.045|0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(sr*.39))}
  hall.buffer=ir;mix.gain.value=.52;filter.connect(hall).connect(mix).connect(g);pianoInput=filter
@@ -1664,16 +1697,16 @@ window.addEventListener('drop',async e=>{
 });
 
 function pianoNote(m,d,delay=0){
- if(!ac||muted)return;
+ if(!ac||muted||musicMuted)return;
  let f=440*2**((m-69)/12),v=.23,span=Math.min(3.8,d*.95+.85);
  const rate=22050,buffer=ac.createBuffer(1,Math.ceil(rate*span),rate),out=buffer.getChannelData(0);
  for(let j=0;j<out.length;j++){
   let u=j/rate,w=2*Math.PI*f*u,dec=Math.exp(-1.26*u);
   out[j]=Math.min(1,u*170,(span-u)*14)*v*dec*(Math.sin(w)+.31*Math.sin(2.002*w)+.17*dec*Math.sin(3.007*w)+.11*Math.sin(w*1.003))
  }
- const src=ac.createBufferSource();src.buffer=buffer;src.connect(master);src.start(ac.currentTime+delay);
+ const src=ac.createBufferSource();src.buffer=buffer;src.connect(musicBus);src.start(ac.currentTime+delay);
 
- tone(f*2,f*2,.42,.063,delay,'triangle')
+ tone(f*2,f*2,.42,.063,delay,'triangle',0,musicBus)
 }
 let vehicle=null,driveTime=0,nextCar=0,patPass=0,preview=0,engine=null;
 function roadReset(){quietFamily();familyQueue=[];captionEnd=0;occasion="";
@@ -1941,7 +1974,7 @@ function visitTick(v,dt){
  // Hill, Good Morning to All, Song Stories for the Kindergarten (1893), opening phrase
  if(v.event==='monk'){
  let j=v.note||0;
- if(j<6&&age>=[0,.32,.44,.88,1.32,1.76][j]){let f=[784,784,880,784,1046.5,988][j];tone(f*.976,f,j===5?.85:j===1?.12:.38,.12,0,'sine',4);v.note=j+1}
+ if(j<6&&age>=[0,.32,.44,.88,1.32,1.76][j]){let f=[784,784,880,784,1046.5,988][j];tone(f*.976,f,j===5?.85:j===1?.12:.38,.12,0,'sine',4,musicBus);v.note=j+1}
  }
 }
 function familyStart(){
