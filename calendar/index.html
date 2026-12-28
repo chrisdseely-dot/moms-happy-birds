@@ -1,0 +1,136 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mom’s Desk · Calendar &amp; appointments</title><meta property="og:title" content="Mom’s Desk · Calendar &amp; appointments"><meta property="og:description" content="Appointments, daily notes and bills"><meta property="og:image" content="https://chrisdseely-dot.github.io/moms-happy-birds/top-hats/card.jpg"><style>*{box-sizing:border-box}body{margin:0;background:#081d23;color:#fff7e8}button{cursor:pointer}article#diary{max-height:none;display:block;margin:1.5vh auto;border:1px solid #75c5b7}#diary [hidden]{display:none}#diary button{background:#153a40}#diary button:hover{border-color:#fff;background:#2b5858}#diary button.chosen:hover{background:#ffd88a}#diary .grid button{min-height:44px}#diary .bar b{font-size:clamp(18px,2.1vw,26px)}@media(max-width:600px){article#diary{padding:4px}#diary .grid{gap:2px}#diary .pair>div,#diary form{min-width:0}#diary .grid button{font-size:16px}}@media print{body,article#diary,#diary *{background:white!important;color:black!important}#diary .bar button{display:none}#diary .list{max-height:none}}</style><style>
+#diary{width:min(1230px,97vw);max-width:98vw;max-height:95dvh;padding:20px;text-align:left;font:600 19px/1.4 'Trebuchet MS',sans-serif;border:3px solid #efcd8a;border-radius:20px}
+#diary::backdrop{background:#001e1bd9}
+#diary .pair{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+#diary .bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0}
+#diary b{font-size:23px;margin-right:auto}
+#diary button{font:inherit;padding:7px 12px;border:2px solid #eed299;border-radius:10px;box-shadow:none;color:#fff9dd;white-space:normal}
+#diary :focus-visible{outline:3px solid #ffb34a;outline-offset:1px}
+#diary input,#diary select,#diary textarea{display:block;width:100%;padding:9px;border:1px solid #809d91;border-radius:7px;background:#fffdf1;color:#103d36;font:400 20px/1.35 system-ui;user-select:text;margin:3px 0 9px}
+#diary label{display:block;flex:1;min-width:135px}
+#diary .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin:12px 0}
+#diary .grid button{padding:9px 0;border:1px solid #699489;min-width:0}
+#diary .grid .marked{box-shadow:inset 0 -5px #f9ae73}
+#diary .grid .today{border:2px solid white}
+#diary button.chosen{background:#ffdf93;color:#153932}
+#diary .list{max-height:220px;overflow:auto}
+#diary .list button{display:block;width:100%;text-align:left;margin:5px 0;overflow-wrap:anywhere}
+#diary small{font:400 16px/1.35 system-ui;color:#ffedc6;letter-spacing:normal;text-transform:none}
+#diary output{display:block;color:#ffe297}
+@media(max-width:830px){#diary .pair{grid-template-columns:1fr}#diary{padding:12px}}
+#diary{background:linear-gradient(130deg,#123f42,#0b262e);border-color:#85e7cf}#diary .pair>div,#diary form{background:#071e254d;padding:14px;border-radius:14px}#diary .pair{gap:10px}#deskClock{color:#aaf5dc}#diary .grid button{padding:6px 0}#diary #newEntry{color:#b9ffed}#diary small{display:block}#diary textarea{min-height:90px}#extra button:first-child{background:#ffdf93;color:#103d36}#diary .grid .marked{background-color:#226456}#diary .grid .chosen{background-color:#ffdf93}
+</style>
+<article id="diary" aria-label="My calendar">
+<div class="bar"><b id="ownerName"></b><time id="deskClock"></time><button id="calToday">Today</button><button id="calClose">Print</button><button id="backup">Save a copy</button></div>
+<div id="deskAlert" role="alert" style="color:#ffdf93"></div><div class="pair"><div>
+<div class="bar"><button id="priorMonth" aria-label="Previous month">◀</button><b id="monthTitle"></b><button id="nextMonth" aria-label="Next month">▶</button></div>
+<div class="grid" id="dateGrid"></div>
+<small>Gold line = entry · White border = today</small>
+<label>Find a note or appointment<input type="search" id="findEntry" placeholder="Try dentist or power bill"></label>
+<div class="bar"><button id="allDue">Upcoming</button><button id="dailyNote">+ Daily note</button></div><div id="dayList" class="list"></div>
+</div><form id="entryForm">
+<div class="bar"><b id="editDay"></b><button type="button" id="newEntry">+ Appointment</button></div>
+<label>Title<input id="entryTitle" required maxlength="120" placeholder="What’s it for?"></label>
+<div class="bar"><label>Date<input required type="date" id="entryDate"></label><label>Local time (optional)<input type="time" id="entryTime"></label></div>
+<div class="bar"><label>Category<select id="entryKind"><option>Note</option><option>Appointment</option><option>Bill</option><option>Family</option><option>Account reminder</option></select></label>
+<label>Repeat<select id="entryRepeat"><option>Once</option><option>Daily</option><option>Weekly</option><option>Monthly</option><option>Yearly</option></select></label>
+<label>Priority<select id="entryRank"><option>Normal</option><option>High</option></select></label></div>
+<label>Description &amp; notes<textarea id="entryBody" rows="5" placeholder="Address, what to bring, amount due or date paid…"></textarea></label>
+<div class="bar"><button class="chosen" type="submit">Save entry</button><button type="button" id="cancelEdit">Clear form</button><button type="button" id="deleteEntry">Delete</button></div>
+<output id="entryStatus" role="status"></output>
+</form></div>
+<small>Saved only in this browser on this device. Anyone using this profile can read these notes. Keep passwords in a password manager. Clearing browser data removes entries. Timed entries show an alert while the page is running.</small>
+</article><script>const player=0,people=['Mom'];function openDiary(){
+ const get=id=>document.getElementById(id), box=get('diary'), form=get('entryForm'), status=get('entryStatus'), search=get('findEntry')
+ const fields=['Title','Date','Time','Kind','Repeat','Rank','Body'], field=k=>get('entry'+k)
+ const stamp=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+ const date=s=>new Date(s+'T12:00:00'), key='birdHaven.diary.1.'+player
+ let selected=stamp(new Date()), editing=-1,dirty=false,records,raw
+ try{raw=localStorage.getItem(key);records=JSON.parse(raw||'[]');if(!Array.isArray(records))throw Error()}catch{alert('Calendar storage unavailable. No entries changed.');return}
+ get('ownerName').textContent=people[player]+'’s Desk · Calendar'
+ const safe=()=>!dirty||confirm('Discard the changes you have not saved?')
+ function write(next){
+  try{if(localStorage.getItem(key)!==raw){status.textContent='Another window changed your calendar. Reopen the calendar before saving.';return false}
+   const json=JSON.stringify(next);localStorage.setItem(key,json);raw=json;records=next;return true
+  }catch{status.textContent='Could not save. Copy your notes before leaving.';return false}
+ }
+ function button(parent,title,action){
+  const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=action;parent.append(b);return b
+ }
+ function list(){
+  const el=get('dayList'),q=search.value.trim().toLowerCase();el.replaceChildren()
+  records.map((r,i)=>({r,i})).filter(({r})=>q?Object.values(r).join(' ').toLowerCase().includes(q):onDiaryDate(r,selected))
+  .sort((a,b)=>(q?a.r.Date.localeCompare(b.r.Date):0)||a.r.Time.localeCompare(b.r.Time)).forEach(({r,i})=>{
+   button(el,[r.Rank==='High'?'★':'',q?r.Date:'',r.Time,r.Title,'·',r.Kind,r.Repeat==='Once'?'':r.Repeat].filter(Boolean).join(' '),()=>{if(safe())show(q?r.Date:selected,i)})
+  })
+  if(!el.childElementCount)el.textContent=q?'No matches.':'No entries for this day.'
+ }
+ function show(s,i=-1){
+  selected=s;editing=i;dirty=false;status.textContent='';search.value=''
+  const d=date(s),y=d.getFullYear(),m=d.getMonth(),g=get('dateGrid')
+  get('monthTitle').textContent=d.toLocaleDateString('en-CA',{month:'long',year:'numeric'})
+  get('editDay').textContent=(i<0?'New · ':'Edit · ')+d.toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'})
+  g.replaceChildren()
+  for(const name of ['Su','Mo','Tu','We','Th','Fr','Sa']){let cell=document.createElement('span');cell.textContent=name;g.append(cell)}
+  for(let j=0;j<new Date(y,m,1).getDay();j++)g.append(document.createElement('span'))
+  for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
+   const day=stamp(new Date(y,m,n)),count=records.filter(r=>onDiaryDate(r,day)).length
+   const b=button(g,n,()=>{if(safe())show(day)});b.className=(day===selected?'chosen ':'')+(count?'marked ':'')+(day===stamp(new Date())?'today':'')
+   b.setAttribute('aria-label',day+' · '+count+' entries')
+  }
+  form.reset();field('Date').value=s
+  if(i>=0){for(const k of fields)field(k).value=records[i][k];if(records[i].Repeat!=='Once')status.textContent='Editing the entire series, starting '+records[i].Date}
+  get('deleteEntry').hidden=i<0;list()
+ }
+ form.oninput=()=>dirty=true
+ form.onsubmit=e=>{
+  e.preventDefault();const r=Object.fromEntries(fields.map(k=>[k,field(k).value.trim()]))
+  if(!r.Title){status.textContent='Please enter a title.';return}
+  const next=records.slice();next[editing<0?next.length:editing]=r
+  if(write(next)){show(r.Date);status.textContent='Saved · '+r.Title}
+ }
+ get('deleteEntry').onclick=()=>{if(editing>=0&&confirm(records[editing].Repeat==='Once'?'Delete this entry?':'Delete the entire series?')&&write(records.filter((_,i)=>i!==editing)))show(selected)}
+ search.oninput=list
+ get('cancelEdit').onclick=()=>{if(safe())show(selected)};get('newEntry').onclick=()=>{if(safe()){show(selected);field('Kind').value='Appointment';field('Title').focus()}}
+ get('calToday').onclick=()=>{if(safe())show(stamp(new Date()))}
+ for(const [id,delta] of [['priorMonth',-1],['nextMonth',1]])get(id).onclick=()=>{const d=date(selected);if(safe())show(stamp(new Date(d.getFullYear(),d.getMonth()+delta,1)))}
+ get('calClose').onclick=()=>window.print()
+ get('dailyNote').onclick=()=>{if(safe()){show(selected);field('Title').value='Daily note';field('Body').focus()}}
+ get('backup').onclick=()=>{
+ const a=document.createElement('a');a.download='Moms-Desk-'+stamp(new Date())+'.txt'
+ a.href=URL.createObjectURL(new Blob([records.slice().sort((a,b)=>a.Date.localeCompare(b.Date)).map(r=>[r.Date+' '+r.Time,r.Title,r.Kind+' · '+r.Repeat+' · '+r.Rank,r.Body].join('\n')).join('\n\n')],{type:'text/plain'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+ get('allDue').onclick=()=>{
+ const el=get('dayList');el.replaceChildren();search.value=''
+ const d=new Date();for(let n=0;n<90&&el.childElementCount<40;n++,d.setDate(d.getDate()+1)){
+ const s=stamp(d);records.forEach((r,i)=>{if(onDiaryDate(r,s))button(el,s+' '+r.Time+' · '+r.Title,()=>{if(safe())show(s,i)})})}
+ if(!el.childElementCount)el.textContent='No entries in the next 90 days.'}
+ window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}}
+ box.oncancel=e=>{if(!safe())e.preventDefault()}
+ box.onkeydown=e=>e.stopPropagation()
+ show(selected);box.open=true;deskTick()
+}
+function onDiaryDate(r,s){
+ if(s<=r.Date)return s===r.Date
+ if(r.Repeat==='Daily')return true
+ if(r.Repeat==='Weekly')return new Date(s+'T12:00:00').getDay()===new Date(r.Date+'T12:00:00').getDay()
+ const [y,m,d]=s.split('-').map(Number)
+ return (r.Repeat==='Monthly'||(r.Repeat==='Yearly'&&m===Number(r.Date.slice(5,7))))&&d===Math.min(Number(r.Date.slice(8)),new Date(y,m,0).getDate())
+}
+
+
+function deskTick(){
+ const d=new Date(),tm=d.toTimeString().slice(0,5),day=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+ document.getElementById('deskClock').textContent=d.toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'})+' · '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})
+ try{
+ const due=JSON.parse(localStorage.getItem('birdHaven.diary.1.'+player)||'[]').filter(r=>r.Time===tm&&onDiaryDate(r,day))
+ if(due.length&&deskTick.last!==day+tm+player){
+  deskTick.last=day+tm+player
+  const line='Due now · '+tm+' · '+due.map(r=>r.Title).join(' / ')
+  if(document.getElementById('diary').open)document.getElementById('deskAlert').textContent=line
+  else window.alert(line)
+ }
+ }catch{}
+}
+setInterval(deskTick,15000)
+
+openDiary()</script></html>
