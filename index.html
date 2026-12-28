@@ -61,7 +61,49 @@ select{font:inherit;border:solid .2cqw #edcf83;border-radius:.6cqw;background:#f
 <button hidden id="returnHome" class="gold" title="End this round and return to the main menu"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M26 10a11.5 11.5 0 1 0 1.4 10M26 3v8h-8"/></svg>Main menu</button>
 <footer><button hidden id="night">Night vision</button><button disabled hidden id="upgrade" style="pointer-events:none">Crossbow</button></footer>
 <section hidden><small></small><h1></h1><p></p><button id="play" class="gold"></button><button hidden id="nightPlay">☾ Night patrol</button><div id="extra"></div></section>
-<div id="message" hidden role="status"></div></main>
+<div id="message" hidden role="status"></div><style>
+#diary{width:min(1100px,97vw);max-width:98vw;max-height:95dvh;padding:20px;text-align:left;font:600 19px/1.4 'Trebuchet MS',sans-serif;border:3px solid #efcd8a;border-radius:20px}
+#diary::backdrop{background:#001e1bd9}
+#diary .pair{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+#diary .bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0}
+#diary b{font-size:23px;margin-right:auto}
+#diary button{font:inherit;padding:7px 12px;border:2px solid #eed299;border-radius:10px;box-shadow:none;color:#fff9dd;white-space:normal}
+#diary :focus-visible{outline:3px solid #ffb34a;outline-offset:1px}
+#diary input,#diary select,#diary textarea{display:block;width:100%;padding:9px;border:1px solid #809d91;border-radius:7px;background:#fffdf1;color:#103d36;font:400 20px/1.35 system-ui;user-select:text;margin:3px 0 9px}
+#diary label{display:block;flex:1;min-width:135px}
+#diary .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center;margin:12px 0}
+#diary .grid button{padding:9px 0;border:1px solid #699489;min-width:0}
+#diary .grid .marked{box-shadow:inset 0 -5px #f9ae73}
+#diary .grid .today{border:2px solid white}
+#diary button.chosen{background:#ffdf93;color:#153932}
+#diary .list{max-height:220px;overflow:auto}
+#diary .list button{display:block;width:100%;text-align:left;margin:5px 0;overflow-wrap:anywhere}
+#diary small{font:400 16px/1.35 system-ui;color:#ffedc6;letter-spacing:normal;text-transform:none}
+#diary output{display:block;color:#ffe297}
+@media(max-width:830px){#diary .pair{grid-template-columns:1fr}#diary{padding:12px}}
+</style>
+<dialog id="diary" aria-label="My calendar">
+<div class="bar"><b id="ownerName"></b><button id="calToday">Today</button><button id="calClose">Back to game</button></div>
+<div class="pair"><div>
+<div class="bar"><button id="priorMonth" aria-label="Previous month">◀</button><b id="monthTitle"></b><button id="nextMonth" aria-label="Next month">▶</button></div>
+<div class="grid" id="dateGrid"></div>
+<small>Gold line = entry · White border = today</small>
+<label>Find a note or appointment<input type="search" id="findEntry" placeholder="Try dentist or power bill"></label>
+<div id="dayList" class="list"></div>
+</div><form id="entryForm">
+<div class="bar"><b id="editDay"></b><button type="button" id="newEntry">+ New</button></div>
+<label>Title<input id="entryTitle" required maxlength="120" placeholder="Dental appointment"></label>
+<div class="bar"><label>Date<input required type="date" id="entryDate"></label><label>Local time (optional)<input type="time" id="entryTime"></label></div>
+<div class="bar"><label>Category<select id="entryKind"><option>Note</option><option>Appointment</option><option>Bill</option><option>Family</option><option>Account reminder</option></select></label>
+<label>Repeat<select id="entryRepeat"><option>Once</option><option>Daily</option><option>Weekly</option><option>Monthly</option><option>Yearly</option></select></label>
+<label>Priority<select id="entryRank"><option>Normal</option><option>High</option></select></label></div>
+<label>Notes<textarea id="entryBody" rows="4" placeholder="Address, what to bring, amount due or date paid…"></textarea></label>
+<div class="bar"><button class="chosen" type="submit">Save</button><button type="button" id="cancelEdit">Cancel</button><button type="button" id="deleteEntry">Delete</button></div>
+<output id="entryStatus" role="status"></output>
+</form></div>
+<small>Saved only in this browser on this device. Anyone using this profile can read these notes. Keep passwords in a password manager. Clearing browser data removes entries. No automatic alerts.</small>
+</dialog>
+</main>
 <script>
 // Yard wildlife — coordinates in local illustration space.
 (function () {
@@ -743,7 +785,7 @@ function menu(tag,title,body,label,action,others=[]){
 }
 function home(){if(tour)pace=1;tour=0;resetYard();score=hits=miss=elapsed=0;tipEnd=0;msg.hidden=true;scene='menu';day=.32;moon=vision=false;enemy=null;shot=null;floaters=[];dogAt=flight=-100;
  challenge=null;const n=Math.min(10,save.level);
- menu('New Brunswick &nbsp; · &nbsp; Family edition','Mom’s<br>Happy Birds',people[player]+' &nbsp; · &nbsp; '+starCount(save)+' / 50 ★ &nbsp; · &nbsp; '+fmt(campaign(save))+' pts<br><span class="note">'+chapters[n-1]+' · Right-click to zoom, left-click to play</span>','▶  Level '+n,()=>start(n),[['Choose level',levels],['★ Family scores',scores],['♥ Yard stories',stories],['Top hats',birdChoice],['♫ Songbook',songbook],['Tournament',()=>seriesPicker(100)],['Seasons',seasonMenu],['Help',help],['Parade calendar',()=>paradeMenu()],['Star guide',starGuide]]);
+ menu('New Brunswick &nbsp; · &nbsp; Family edition','Mom’s<br>Happy Birds',people[player]+' &nbsp; · &nbsp; '+starCount(save)+' / 50 ★ &nbsp; · &nbsp; '+fmt(campaign(save))+' pts<br><span class="note">'+chapters[n-1]+' · Right-click to zoom, left-click to play</span>','▶  Level '+n,()=>start(n),[['My calendar',openDiary],['Choose level',levels],['★ Family scores',scores],['♥ Yard stories',stories],['Top hats',birdChoice],['♫ Songbook',songbook],['Tournament',()=>seriesPicker(100)],['Seasons',seasonMenu],['Help',help],['Parade calendar',()=>paradeMenu()],['Star guide',starGuide]]);
  panel.className='welcome';nightPlay.hidden=false;showPair=true}
 function help(){menu('Field guide','How to play','Right-click or press Z to zoom. Left-click or press Space to fire.<br><br><b>Two ways back</b><br>Click ↻ Main menu at bottom left, or click ↻ Reload beside the browser address bar.<br><br>Both end this round. Completed levels and stars stay saved. Choose Night patrol for the night game.','Got it',home,[['Scoring',scoreGuide],['Stars',starGuide]])}
 function scoreGuide(){menu('Field guide','Scoring','Clay pellets first. Earn the crossbow at 30,000 points in level 4 or later. Right-click or press Z for the scope. When the ring turns green, click or press Space. Clear a visitor for 10,000 points. A loss costs 5,000.<br><br>Wire birds are free practice. Misses cost no points or visitor shots. Empty a feeder for 3,000. A visitor getting through refills the seed and costs another 1,000.','Back',help,[['Hawk race',hawkGuide]])}
@@ -3383,6 +3425,73 @@ function paradeScene(a,title,theme){
   at(x,y,1,i+3*a);box(-4,-8,8,16,[Y,R,W,G,trim][i%5],2,null);end()
  }
  end()
+}
+
+function openDiary(){
+ const get=id=>document.getElementById(id), box=get('diary'), form=get('entryForm'), status=get('entryStatus'), search=get('findEntry')
+ const fields=['Title','Date','Time','Kind','Repeat','Rank','Body'], field=k=>get('entry'+k)
+ const stamp=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+ const date=s=>new Date(s+'T12:00:00'), key='birdHaven.diary.1.'+player
+ let selected=stamp(new Date()), editing=-1,dirty=false,records,raw
+ try{raw=localStorage.getItem(key);records=JSON.parse(raw||'[]');if(!Array.isArray(records))throw Error()}catch{alert('Calendar storage unavailable. No entries changed.');return}
+ get('ownerName').textContent=people[player]+'’s calendar'
+ const safe=()=>!dirty||confirm('Discard the changes you have not saved?')
+ function write(next){
+  try{if(localStorage.getItem(key)!==raw){status.textContent='Another window changed your calendar. Reopen the calendar before saving.';return false}
+   const json=JSON.stringify(next);localStorage.setItem(key,json);raw=json;records=next;return true
+  }catch{status.textContent='Could not save. Copy your notes before leaving.';return false}
+ }
+ function button(parent,title,action){
+  const b=document.createElement('button');b.type='button';b.textContent=title;b.onclick=action;parent.append(b);return b
+ }
+ function list(){
+  const el=get('dayList'),q=search.value.trim().toLowerCase();el.replaceChildren()
+  records.map((r,i)=>({r,i})).filter(({r})=>q?Object.values(r).join(' ').toLowerCase().includes(q):onDiaryDate(r,selected))
+  .sort((a,b)=>(q?a.r.Date.localeCompare(b.r.Date):0)||a.r.Time.localeCompare(b.r.Time)).forEach(({r,i})=>{
+   button(el,[r.Rank==='High'?'★':'',q?r.Date:'',r.Time,r.Title,'·',r.Kind,r.Repeat==='Once'?'':r.Repeat].filter(Boolean).join(' '),()=>{if(safe())show(q?r.Date:selected,i)})
+  })
+  if(!el.childElementCount)el.textContent=q?'No matches.':'No entries for this day.'
+ }
+ function show(s,i=-1){
+  selected=s;editing=i;dirty=false;status.textContent='';search.value=''
+  const d=date(s),y=d.getFullYear(),m=d.getMonth(),g=get('dateGrid')
+  get('monthTitle').textContent=d.toLocaleDateString('en-CA',{month:'long',year:'numeric'})
+  get('editDay').textContent=(i<0?'New · ':'Edit · ')+d.toLocaleDateString('en-CA',{month:'short',day:'numeric',year:'numeric'})
+  g.replaceChildren()
+  for(const name of ['Su','Mo','Tu','We','Th','Fr','Sa']){let cell=document.createElement('span');cell.textContent=name;g.append(cell)}
+  for(let j=0;j<new Date(y,m,1).getDay();j++)g.append(document.createElement('span'))
+  for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
+   const day=stamp(new Date(y,m,n)),count=records.filter(r=>onDiaryDate(r,day)).length
+   const b=button(g,n,()=>{if(safe())show(day)});b.className=(day===selected?'chosen ':'')+(count?'marked ':'')+(day===stamp(new Date())?'today':'')
+   b.setAttribute('aria-label',day+' · '+count+' entries')
+  }
+  form.reset();field('Date').value=s
+  if(i>=0){for(const k of fields)field(k).value=records[i][k];if(records[i].Repeat!=='Once')status.textContent='Editing the entire series, starting '+records[i].Date}
+  get('deleteEntry').hidden=i<0;list()
+ }
+ form.oninput=()=>dirty=true
+ form.onsubmit=e=>{
+  e.preventDefault();const r=Object.fromEntries(fields.map(k=>[k,field(k).value.trim()]))
+  if(!r.Title){status.textContent='Please enter a title.';return}
+  const next=records.slice();next[editing<0?next.length:editing]=r
+  if(write(next)){show(r.Date);status.textContent='Saved · '+r.Title}
+ }
+ get('deleteEntry').onclick=()=>{if(editing>=0&&confirm(records[editing].Repeat==='Once'?'Delete this entry?':'Delete the entire series?')&&write(records.filter((_,i)=>i!==editing)))show(selected)}
+ search.oninput=list
+ get('newEntry').onclick=get('cancelEdit').onclick=()=>{if(safe()){show(selected);field('Title').focus()}}
+ get('calToday').onclick=()=>{if(safe())show(stamp(new Date()))}
+ for(const [id,delta] of [['priorMonth',-1],['nextMonth',1]])get(id).onclick=()=>{const d=date(selected);if(safe())show(stamp(new Date(d.getFullYear(),d.getMonth()+delta,1)))}
+ get('calClose').onclick=()=>{if(safe())box.close()}
+ box.oncancel=e=>{if(!safe())e.preventDefault()}
+ box.onkeydown=e=>e.stopPropagation()
+ show(selected);box.showModal()
+}
+function onDiaryDate(r,s){
+ if(s<=r.Date)return s===r.Date
+ if(r.Repeat==='Daily')return true
+ if(r.Repeat==='Weekly')return new Date(s+'T12:00:00').getDay()===new Date(r.Date+'T12:00:00').getDay()
+ const [y,m,d]=s.split('-').map(Number)
+ return (r.Repeat==='Monthly'||(r.Repeat==='Yearly'&&m===Number(r.Date.slice(5,7))))&&d===Math.min(Number(r.Date.slice(8)),new Date(y,m,0).getDate())
 }
 
 </script></html>
